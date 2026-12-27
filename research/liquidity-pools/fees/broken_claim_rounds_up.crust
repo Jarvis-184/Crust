@@ -1,0 +1,344 @@
+// Deliberately broken variant of ../program/fictional_lp_pool_fees.crust.
+// It keeps every rule of the good program and breaks exactly one mechanism, so the prover
+// has to refuse it. Offline research only; it is never built, deployed or used anywhere.
+//
+// Broken mechanism: claim_a recognises one unit more than the entitlement, so a position can be paid above its pro-rata share.
+// Crust LP fees: fictional two-asset pool with per-position fee accounting.
+//
+// Companion to ../FEES.md and to ./fictional_lp_pool.crust. Offline research only. The
+// program keeps fictional accounting numbers in its own accounts. It holds no tokens or
+// SOL, has no token accounts, never uses send or close, and moves nothing. It is not a DEX,
+// not a deployed protocol, and makes no compatibility claim about any live protocol.
+//
+// Difference from ./fictional_lp_pool.crust, stated on purpose: the LP part of a swap fee
+// leaves the reserve and is recorded in fee_vault, then distributed to positions through a
+// per-share accumulator. Reserves grow by the net only. A pool that keeps the fee inside the
+// reserve and a pool that pays it out as a claim are two different teaching models; this
+// file is the second one.
+//
+// Domain: every reserve, bucket, amount, share count, counter and accumulator is at most
+// MAX = 2^32 - 1, and SHARE_SCALE = 1000000, so products of two domain values fit in u64.
+//
+// Differences forced by the program subset, as in the existing program: no recursion, so the
+// initial deposit takes the claimed shares and checks shares^2 <= a*b < (shares+1)^2; no
+// ceildiv, so ceil(x/d) is written (x + d - 1) / d; a failed require stops the instruction;
+// and one call sees one position, so the program cannot check the sum over all positions.
+
+program fictional_lp_pool_fees;
+
+account Pool {
+    authority: key,
+    reserve_a: u64,
+    reserve_b: u64,
+    lp_supply: u64,
+    bucket_a: u64,
+    bucket_b: u64,
+    fee_bps: u64,
+    protocol_bps: u64,
+    fee_growth_a: u64,
+    fee_growth_b: u64,
+    fee_vault_a: u64,
+    fee_vault_b: u64,
+    distributed_a: u64,
+    distributed_b: u64,
+
+    // The accumulator never goes backwards, and the vault never promises more than the
+    // pool has distributed. These hold for every instruction, forever.
+    always fee_growth_a >= old(fee_growth_a);
+    always fee_growth_b >= old(fee_growth_b);
+    always fee_vault_a <= distributed_a;
+    always fee_vault_b <= distributed_b;
+    always authority == old(authority);
+    always fee_bps <= 1000 && protocol_bps <= fee_bps;
+}
+
+account Position {
+    pool: key,
+    holder: key,
+    shares: u64,
+    fee_debt_a: u64,
+    fee_debt_b: u64,
+    claimed_a: u64,
+    claimed_b: u64,
+
+    always pool == old(pool);
+    always holder == old(holder);
+    // The entitlement is shares * fee_growth / SHARE_SCALE, which can exceed MAX even though the
+    // product fits in u64. Every instruction that moves the debt or the claim therefore requires
+    // the result to stay inside MAX, so these two bounds hold for every input.
+    always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295;
+    always claimed_a <= 4294967295 && claimed_b <= 4294967295;
+}
+
+fn ceil_div(x: u64, d: u64) -> u64 {
+    (x + d - 1) / d
+}
+
+fn fee_of(amount_in: u64, fee_bps: u64) -> u64 {
+    if fee_bps == 0 { 0 } else { ceil_div(amount_in * fee_bps, 10000) }
+}
+
+fn protocol_of(fee: u64, protocol_bps: u64, fee_bps: u64) -> u64 {
+    if fee_bps == 0 { 0 } else { muldiv(fee, protocol_bps, fee_bps) }
+}
+
+// The share of the fee this layer distributes.
+fn lp_fee_of(fee: u64, protocol: u64) -> u64 {
+    fee - protocol
+}
+
+// The accumulator step for one distribution, rounded down.
+fn growth_step(lp_fee: u64, lp_supply: u64) -> u64 {
+    muldiv(lp_fee, 1000000, lp_supply)
+}
+
+instruction create_pool(pool: new Pool, authority: signer, fee_bps: u64, protocol_bps: u64) {
+    require fee_bps <= 1000;
+    require protocol_bps <= fee_bps;
+    pool.authority = authority;
+    pool.fee_bps = fee_bps;
+    pool.protocol_bps = protocol_bps;
+    pool.reserve_a = 0;
+    pool.reserve_b = 0;
+    pool.lp_supply = 0;
+    pool.bucket_a = 0;
+    pool.bucket_b = 0;
+    pool.fee_growth_a = 0;
+    pool.fee_growth_b = 0;
+    pool.fee_vault_a = 0;
+    pool.fee_vault_b = 0;
+    pool.distributed_a = 0;
+    pool.distributed_b = 0;
+    ensure pool.lp_supply == 0 && pool.reserve_a == 0 && pool.reserve_b == 0;
+    ensure pool.fee_growth_a == 0 && pool.fee_growth_b == 0;
+    ensure pool.fee_vault_a == 0 && pool.fee_vault_b == 0;
+    ensure pool.distributed_a == 0 && pool.distributed_b == 0;
+}
+
+instruction open_position(position: new Position, pool: Pool, holder: signer) {
+    position.pool = pool.address;
+    position.holder = holder;
+    position.shares = 0;
+    position.fee_debt_a = 0;
+    position.fee_debt_b = 0;
+    position.claimed_a = 0;
+    position.claimed_b = 0;
+    ensure position.shares == 0;
+    ensure position.fee_debt_a == 0 && position.fee_debt_b == 0;
+    ensure position.claimed_a == 0 && position.claimed_b == 0;
+}
+
+// T1: first deposit. claimed_shares must be exactly floor(sqrt(amount_a * amount_b)).
+instruction initial_deposit(pool: mut Pool, position: mut Position, holder: signer,
+                            amount_a: u64, amount_b: u64, claimed_shares: u64) {
+    require position.pool == pool.address && position.holder == holder;
+    require pool.lp_supply == 0 && pool.reserve_a == 0 && pool.reserve_b == 0;
+    require amount_a > 0 && amount_b > 0;
+    require amount_a <= 4294967295 && amount_b <= 4294967295;
+    require claimed_shares > 0 && claimed_shares <= 4294967295;
+    require position.shares == 0;
+    require position.fee_debt_a == 0 && position.fee_debt_b == 0;
+    require claimed_shares * claimed_shares <= amount_a * amount_b;
+    if claimed_shares < 4294967295 {
+        require (claimed_shares + 1) * (claimed_shares + 1) > amount_a * amount_b;
+    }
+    pool.reserve_a = amount_a;
+    pool.reserve_b = amount_b;
+    pool.lp_supply = claimed_shares;
+    position.shares = claimed_shares;
+    ensure pool.lp_supply == claimed_shares && position.shares == claimed_shares;
+    ensure pool.reserve_a == amount_a && pool.reserve_b == amount_b;
+}
+
+// T10: proportional deposit. Any pending fee entitlement is settled before the new shares
+// exist, and the debt is re-based afterwards so new shares cannot claim past fees.
+instruction deposit(pool: mut Pool, position: mut Position, holder: signer, amount_a: u64, max_b: u64) {
+    require position.pool == pool.address && position.holder == holder;
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require amount_a > 0 && amount_a <= 4294967295 && max_b <= 4294967295;
+    // settle first, for both assets
+    let ent_a = muldiv(position.shares, pool.fee_growth_a, 1000000);
+    let ent_b = muldiv(position.shares, pool.fee_growth_b, 1000000);
+    require ent_a >= position.fee_debt_a && ent_b >= position.fee_debt_b;
+    require ent_a <= 4294967295 && ent_b <= 4294967295;
+    let pend_a = ent_a - position.fee_debt_a;
+    let pend_b = ent_b - position.fee_debt_b;
+    require pend_a <= pool.fee_vault_a && pend_b <= pool.fee_vault_b;
+    require position.claimed_a + pend_a <= 4294967295;
+    require position.claimed_b + pend_b <= 4294967295;
+    pool.fee_vault_a = pool.fee_vault_a - pend_a;
+    pool.fee_vault_b = pool.fee_vault_b - pend_b;
+    position.claimed_a = position.claimed_a + pend_a;
+    position.claimed_b = position.claimed_b + pend_b;
+    position.fee_debt_a = ent_a;
+    position.fee_debt_b = ent_b;
+    // then mint
+    let matched_b = ceil_div(amount_a * pool.reserve_b, pool.reserve_a);
+    let minted = muldiv(amount_a, pool.lp_supply, pool.reserve_a);
+    require matched_b <= 4294967295;
+    require pool.reserve_a + amount_a <= 4294967295;
+    require pool.reserve_b + matched_b <= 4294967295;
+    require pool.lp_supply + minted <= 4294967295;
+    require minted > 0;
+    require matched_b <= max_b;
+    require position.shares <= pool.lp_supply;
+    require position.shares + minted <= 4294967295;
+    pool.reserve_a = pool.reserve_a + amount_a;
+    pool.reserve_b = pool.reserve_b + matched_b;
+    pool.lp_supply = pool.lp_supply + minted;
+    position.shares = position.shares + minted;
+    // re-base so the new shares do not claim fees that accrued before they existed.
+    // The re-based debt is a new entitlement, so it needs the same bound as the settled one:
+    // shares * fee_growth / SHARE_SCALE can exceed MAX even though the product fits in u64.
+    require muldiv(position.shares, pool.fee_growth_a, 1000000) <= 4294967295;
+    require muldiv(position.shares, pool.fee_growth_b, 1000000) <= 4294967295;
+    position.fee_debt_a = muldiv(position.shares, pool.fee_growth_a, 1000000);
+    position.fee_debt_b = muldiv(position.shares, pool.fee_growth_b, 1000000);
+    ensure position.shares == old(position.shares) + minted;
+    ensure pool.lp_supply == old(pool.lp_supply) + minted;
+    ensure pool.fee_growth_a == old(pool.fee_growth_a);
+    ensure pool.fee_growth_b == old(pool.fee_growth_b);
+    ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000);
+    ensure position.fee_debt_b == muldiv(position.shares, pool.fee_growth_b, 1000000);
+}
+
+// T11: redeem shares. Pending fees are settled before the shares are burned, then the debt is
+// re-based for the remaining shares.
+instruction redeem(pool: mut Pool, position: mut Position, holder: signer, shares: u64) {
+    require position.pool == pool.address && position.holder == holder;
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require shares > 0 && shares <= 4294967295;
+    require shares <= position.shares;
+    let ent_a = muldiv(position.shares, pool.fee_growth_a, 1000000);
+    let ent_b = muldiv(position.shares, pool.fee_growth_b, 1000000);
+    require ent_a >= position.fee_debt_a && ent_b >= position.fee_debt_b;
+    require ent_a <= 4294967295 && ent_b <= 4294967295;
+    let pend_a = ent_a - position.fee_debt_a;
+    let pend_b = ent_b - position.fee_debt_b;
+    require pend_a <= pool.fee_vault_a && pend_b <= pool.fee_vault_b;
+    require position.claimed_a + pend_a <= 4294967295;
+    require position.claimed_b + pend_b <= 4294967295;
+    let out_a = muldiv(shares, pool.reserve_a, pool.lp_supply);
+    let out_b = muldiv(shares, pool.reserve_b, pool.lp_supply);
+    require out_a > 0 || out_b > 0;
+    pool.fee_vault_a = pool.fee_vault_a - pend_a;
+    pool.fee_vault_b = pool.fee_vault_b - pend_b;
+    position.claimed_a = position.claimed_a + pend_a;
+    position.claimed_b = position.claimed_b + pend_b;
+    pool.reserve_a = pool.reserve_a - out_a;
+    pool.reserve_b = pool.reserve_b - out_b;
+    pool.lp_supply = pool.lp_supply - shares;
+    position.shares = position.shares - shares;
+    position.fee_debt_a = muldiv(position.shares, pool.fee_growth_a, 1000000);
+    position.fee_debt_b = muldiv(position.shares, pool.fee_growth_b, 1000000);
+    // Without these two, a redemption that silently drops the pending fee still proves:
+    // the prover found exactly that with the variant in fees/broken_redeem_drops_pending.crust.
+    ensure position.claimed_a == old(position.claimed_a) + pend_a;
+    ensure position.claimed_b == old(position.claimed_b) + pend_b;
+    ensure old(pool.lp_supply) - pool.lp_supply == shares;
+    ensure position.shares == old(position.shares) - shares;
+    ensure old(pool.reserve_a) - pool.reserve_a == out_a;
+    ensure old(pool.reserve_b) - pool.reserve_b == out_b;
+    ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000);
+}
+
+// T9: claim the pending fee on the A side.
+instruction claim_a(pool: mut Pool, position: mut Position, holder: signer) {
+    require position.pool == pool.address && position.holder == holder;
+    let ent = muldiv(position.shares, pool.fee_growth_a, 1000000);
+    require ent >= position.fee_debt_a;
+    require ent <= 4294967295;
+    let pend = ent - position.fee_debt_a;
+    require pend > 0;
+    require pend <= pool.fee_vault_a;
+    require position.claimed_a + pend <= 4294967295;
+    pool.fee_vault_a = pool.fee_vault_a - pend;
+    position.claimed_a = position.claimed_a + pend;
+    // BROKEN: the debt is set one above the entitlement, so the next claim pays more than pro-rata.
+    position.fee_debt_a = ent + 1;
+    ensure position.claimed_a == old(position.claimed_a) + pend;
+    ensure pool.fee_vault_a == old(pool.fee_vault_a) - pend;
+    ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000);
+    ensure pool.fee_growth_a == old(pool.fee_growth_a);
+}
+
+// T9: claim the pending fee on the B side.
+instruction claim_b(pool: mut Pool, position: mut Position, holder: signer) {
+    require position.pool == pool.address && position.holder == holder;
+    let ent = muldiv(position.shares, pool.fee_growth_b, 1000000);
+    require ent >= position.fee_debt_b;
+    require ent <= 4294967295;
+    let pend = ent - position.fee_debt_b;
+    require pend > 0;
+    require pend <= pool.fee_vault_b;
+    require position.claimed_b + pend <= 4294967295;
+    pool.fee_vault_b = pool.fee_vault_b - pend;
+    position.claimed_b = position.claimed_b + pend;
+    position.fee_debt_b = ent;
+    ensure position.claimed_b == old(position.claimed_b) + pend;
+    ensure pool.fee_vault_b == old(pool.fee_vault_b) - pend;
+    ensure position.fee_debt_b == muldiv(position.shares, pool.fee_growth_b, 1000000);
+    ensure pool.fee_growth_b == old(pool.fee_growth_b);
+}
+
+// T8: swap A for B, exact input. The LP part of the fee leaves the reserve for the fee vault.
+instruction swap_a_to_b(pool: mut Pool, amount_in: u64, min_out: u64) {
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require pool.fee_bps <= 1000 && pool.protocol_bps <= pool.fee_bps;
+    require amount_in > 0 && amount_in <= 4294967295 && min_out <= 4294967295;
+    let fee = fee_of(amount_in, pool.fee_bps);
+    let protocol = protocol_of(fee, pool.protocol_bps, pool.fee_bps);
+    let lp_fee = lp_fee_of(fee, protocol);
+    let net = amount_in - fee;
+    let out = muldiv(pool.reserve_b, net, pool.reserve_a + net);
+    let step = growth_step(lp_fee, pool.lp_supply);
+    require pool.reserve_a + net <= 4294967295;
+    require pool.bucket_a + protocol <= 4294967295;
+    require pool.distributed_a + lp_fee <= 4294967295;
+    require pool.fee_growth_a + step <= 4294967295;
+    require out > 0 && out >= min_out;
+    pool.reserve_a = pool.reserve_a + net;
+    pool.reserve_b = pool.reserve_b - out;
+    pool.bucket_a = pool.bucket_a + protocol;
+    pool.fee_growth_a = pool.fee_growth_a + step;
+    pool.distributed_a = pool.distributed_a + lp_fee;
+    pool.fee_vault_a = pool.fee_vault_a + lp_fee;
+    ensure pool.reserve_a == old(pool.reserve_a) + net;
+    ensure old(pool.reserve_b) - pool.reserve_b == out;
+    ensure pool.bucket_a == old(pool.bucket_a) + protocol;
+    ensure pool.fee_growth_a == old(pool.fee_growth_a) + step;
+    ensure pool.distributed_a == old(pool.distributed_a) + lp_fee;
+    ensure pool.fee_vault_a == old(pool.fee_vault_a) + lp_fee;
+    ensure pool.lp_supply == old(pool.lp_supply);
+}
+
+// T8: swap B for A, exact input.
+instruction swap_b_to_a(pool: mut Pool, amount_in: u64, min_out: u64) {
+    require pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0;
+    require pool.fee_bps <= 1000 && pool.protocol_bps <= pool.fee_bps;
+    require amount_in > 0 && amount_in <= 4294967295 && min_out <= 4294967295;
+    let fee = fee_of(amount_in, pool.fee_bps);
+    let protocol = protocol_of(fee, pool.protocol_bps, pool.fee_bps);
+    let lp_fee = lp_fee_of(fee, protocol);
+    let net = amount_in - fee;
+    let out = muldiv(pool.reserve_a, net, pool.reserve_b + net);
+    let step = growth_step(lp_fee, pool.lp_supply);
+    require pool.reserve_b + net <= 4294967295;
+    require pool.bucket_b + protocol <= 4294967295;
+    require pool.distributed_b + lp_fee <= 4294967295;
+    require pool.fee_growth_b + step <= 4294967295;
+    require out > 0 && out >= min_out;
+    pool.reserve_b = pool.reserve_b + net;
+    pool.reserve_a = pool.reserve_a - out;
+    pool.bucket_b = pool.bucket_b + protocol;
+    pool.fee_growth_b = pool.fee_growth_b + step;
+    pool.distributed_b = pool.distributed_b + lp_fee;
+    pool.fee_vault_b = pool.fee_vault_b + lp_fee;
+    ensure pool.reserve_b == old(pool.reserve_b) + net;
+    ensure old(pool.reserve_a) - pool.reserve_a == out;
+    ensure pool.bucket_b == old(pool.bucket_b) + protocol;
+    ensure pool.fee_growth_b == old(pool.fee_growth_b) + step;
+    ensure pool.distributed_b == old(pool.distributed_b) + lp_fee;
+    ensure pool.fee_vault_b == old(pool.fee_vault_b) + lp_fee;
+    ensure pool.lp_supply == old(pool.lp_supply);
+}

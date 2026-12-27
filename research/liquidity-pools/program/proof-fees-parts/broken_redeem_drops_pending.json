@@ -1,0 +1,886 @@
+{
+ "elf_bytes": 15568,
+ "elf_sha256": "88753c68a5350c10cd338c8cc91457f4da2bf9ae7bfb52794240392a9792d0ce",
+ "exit_code": 1,
+ "failed_rules": [
+  "ensure position.claimed_a == old(position.claimed_a) + pend_a",
+  "ensure position.claimed_b == old(position.claimed_b) + pend_b"
+ ],
+ "first_failed": {
+  "example": {
+   "after": {
+    "pool.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pool.bucket_a": 0,
+    "pool.bucket_b": 0,
+    "pool.distributed_a": 4,
+    "pool.distributed_b": 8,
+    "pool.fee_bps": 0,
+    "pool.fee_growth_a": 1,
+    "pool.fee_growth_b": 3,
+    "pool.fee_vault_a": 3,
+    "pool.fee_vault_b": 7,
+    "pool.lp_supply": 9223372036854775809,
+    "pool.protocol_bps": 0,
+    "pool.reserve_a": 9223372036854775810,
+    "pool.reserve_b": 9223372036854775810,
+    "position.claimed_a": 0,
+    "position.claimed_b": 0,
+    "position.fee_debt_a": 2,
+    "position.fee_debt_b": 6,
+    "position.holder": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "position.pool": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "position.shares": 2000000
+   },
+   "before": {
+    "pool.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "pool.bucket_a": 0,
+    "pool.bucket_b": 0,
+    "pool.distributed_a": 4,
+    "pool.distributed_b": 8,
+    "pool.fee_bps": 0,
+    "pool.fee_growth_a": 1,
+    "pool.fee_growth_b": 3,
+    "pool.fee_vault_a": 3,
+    "pool.fee_vault_b": 7,
+    "pool.lp_supply": 9223372036854775810,
+    "pool.protocol_bps": 0,
+    "pool.reserve_a": 9223372036854775811,
+    "pool.reserve_b": 9223372036854775811,
+    "position.claimed_a": 0,
+    "position.claimed_b": 0,
+    "position.fee_debt_a": 0,
+    "position.fee_debt_b": 0,
+    "position.holder": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "position.pool": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "position.shares": 2000001
+   },
+   "values": {
+    "shares": 1
+   }
+  },
+  "instruction": "redeem",
+  "line": 233,
+  "reason": "there is an input that breaks it",
+  "rule": "ensure position.claimed_a == old(position.claimed_a) + pend_a",
+  "status": "broken"
+ },
+ "part": "broken_redeem_drops_pending",
+ "receipt": {
+  "bytes": {
+   "lemmas": {
+    "128-bit product": {
+     "paths": 2,
+     "queries": 100
+    },
+    "128/64 division": {
+     "paths": 35,
+     "queries": 1392
+    },
+    "normalized division": {
+     "paths": 98,
+     "queries": 4710
+    }
+   },
+   "paths": 478,
+   "queries": 13651,
+   "status": "proved"
+  },
+  "elf_bytes": 15568,
+  "elf_sha256": "88753c68a5350c10cd338c8cc91457f4da2bf9ae7bfb52794240392a9792d0ce",
+  "limits": [
+   "Proves the compiled instructions against the meaning of the source, and the rules written in it.",
+   "A rule you did not write is not checked.",
+   "A 'once' rule holds for as long as the account exists. Lean checks the step from single calls to any number of calls; that the two proved facts are the ones the theorem asks for is read off by hand.",
+   "Trusts this checker's model of sBPF, Z3's refutations, Solana's input layout and the runtime's rollback on error.",
+   "Does not cover compute limits, the loader, or whether the specification is what a user wants.",
+   "An automated check, not an audit."
+  ],
+  "network": "both",
+  "program": "fictional_lp_pool_fees",
+  "rules": [
+   {
+    "instruction": "create_pool",
+    "line": 112,
+    "rule": "ensure pool.lp_supply == 0 && pool.reserve_a == 0 && pool.reserve_b == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pool",
+    "line": 113,
+    "rule": "ensure pool.fee_growth_a == 0 && pool.fee_growth_b == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pool",
+    "line": 114,
+    "rule": "ensure pool.fee_vault_a == 0 && pool.fee_vault_b == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pool",
+    "line": 115,
+    "rule": "ensure pool.distributed_a == 0 && pool.distributed_b == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pool",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pool",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "create_pool",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "open_position",
+    "line": 126,
+    "rule": "ensure position.shares == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "open_position",
+    "line": 127,
+    "rule": "ensure position.fee_debt_a == 0 && position.fee_debt_b == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "open_position",
+    "line": 128,
+    "rule": "ensure position.claimed_a == 0 && position.claimed_b == 0",
+    "status": "proved"
+   },
+   {
+    "instruction": "open_position",
+    "line": 69,
+    "rule": "always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "open_position",
+    "line": 70,
+    "rule": "always claimed_a <= 4294967295 && claimed_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 149,
+    "rule": "ensure pool.lp_supply == claimed_shares && position.shares == claimed_shares",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 150,
+    "rule": "ensure pool.reserve_a == amount_a && pool.reserve_b == amount_b",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 64,
+    "rule": "always pool == old(pool) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 65,
+    "rule": "always holder == old(holder) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 69,
+    "rule": "always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "initial_deposit",
+    "line": 70,
+    "rule": "always claimed_a <= 4294967295 && claimed_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 197,
+    "rule": "ensure position.shares == old(position.shares) + minted",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 198,
+    "rule": "ensure pool.lp_supply == old(pool.lp_supply) + minted",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 199,
+    "rule": "ensure pool.fee_growth_a == old(pool.fee_growth_a)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 200,
+    "rule": "ensure pool.fee_growth_b == old(pool.fee_growth_b)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 201,
+    "rule": "ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 202,
+    "rule": "ensure position.fee_debt_b == muldiv(position.shares, pool.fee_growth_b, 1000000)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 64,
+    "rule": "always pool == old(pool) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 65,
+    "rule": "always holder == old(holder) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 69,
+    "rule": "always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "deposit",
+    "line": 70,
+    "rule": "always claimed_a <= 4294967295 && claimed_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "example": {
+     "after": {
+      "pool.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pool.bucket_a": 0,
+      "pool.bucket_b": 0,
+      "pool.distributed_a": 4,
+      "pool.distributed_b": 8,
+      "pool.fee_bps": 0,
+      "pool.fee_growth_a": 1,
+      "pool.fee_growth_b": 3,
+      "pool.fee_vault_a": 3,
+      "pool.fee_vault_b": 7,
+      "pool.lp_supply": 9223372036854775809,
+      "pool.protocol_bps": 0,
+      "pool.reserve_a": 9223372036854775810,
+      "pool.reserve_b": 9223372036854775810,
+      "position.claimed_a": 0,
+      "position.claimed_b": 0,
+      "position.fee_debt_a": 2,
+      "position.fee_debt_b": 6,
+      "position.holder": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.pool": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.shares": 2000000
+     },
+     "before": {
+      "pool.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pool.bucket_a": 0,
+      "pool.bucket_b": 0,
+      "pool.distributed_a": 4,
+      "pool.distributed_b": 8,
+      "pool.fee_bps": 0,
+      "pool.fee_growth_a": 1,
+      "pool.fee_growth_b": 3,
+      "pool.fee_vault_a": 3,
+      "pool.fee_vault_b": 7,
+      "pool.lp_supply": 9223372036854775810,
+      "pool.protocol_bps": 0,
+      "pool.reserve_a": 9223372036854775811,
+      "pool.reserve_b": 9223372036854775811,
+      "position.claimed_a": 0,
+      "position.claimed_b": 0,
+      "position.fee_debt_a": 0,
+      "position.fee_debt_b": 0,
+      "position.holder": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.pool": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.shares": 2000001
+     },
+     "values": {
+      "shares": 1
+     }
+    },
+    "instruction": "redeem",
+    "line": 233,
+    "reason": "there is an input that breaks it",
+    "rule": "ensure position.claimed_a == old(position.claimed_a) + pend_a",
+    "status": "broken"
+   },
+   {
+    "example": {
+     "after": {
+      "pool.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pool.bucket_a": 0,
+      "pool.bucket_b": 0,
+      "pool.distributed_a": 8,
+      "pool.distributed_b": 8,
+      "pool.fee_bps": 0,
+      "pool.fee_growth_a": 2,
+      "pool.fee_growth_b": 2,
+      "pool.fee_vault_a": 7,
+      "pool.fee_vault_b": 7,
+      "pool.lp_supply": 1,
+      "pool.protocol_bps": 0,
+      "pool.reserve_a": 1,
+      "pool.reserve_b": 1,
+      "position.claimed_a": 0,
+      "position.claimed_b": 0,
+      "position.fee_debt_a": 6,
+      "position.fee_debt_b": 6,
+      "position.holder": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.pool": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.shares": 3000001
+     },
+     "before": {
+      "pool.authority": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "pool.bucket_a": 0,
+      "pool.bucket_b": 0,
+      "pool.distributed_a": 8,
+      "pool.distributed_b": 8,
+      "pool.fee_bps": 0,
+      "pool.fee_growth_a": 2,
+      "pool.fee_growth_b": 2,
+      "pool.fee_vault_a": 7,
+      "pool.fee_vault_b": 7,
+      "pool.lp_supply": 3,
+      "pool.protocol_bps": 0,
+      "pool.reserve_a": 2,
+      "pool.reserve_b": 2,
+      "position.claimed_a": 0,
+      "position.claimed_b": 0,
+      "position.fee_debt_a": 0,
+      "position.fee_debt_b": 0,
+      "position.holder": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.pool": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position.shares": 3000003
+     },
+     "values": {
+      "shares": 2
+     }
+    },
+    "instruction": "redeem",
+    "line": 234,
+    "reason": "there is an input that breaks it",
+    "rule": "ensure position.claimed_b == old(position.claimed_b) + pend_b",
+    "status": "broken"
+   },
+   {
+    "instruction": "redeem",
+    "line": 235,
+    "rule": "ensure old(pool.lp_supply) - pool.lp_supply == shares",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 236,
+    "rule": "ensure position.shares == old(position.shares) - shares",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 237,
+    "rule": "ensure old(pool.reserve_a) - pool.reserve_a == out_a",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 238,
+    "rule": "ensure old(pool.reserve_b) - pool.reserve_b == out_b",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 239,
+    "rule": "ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 64,
+    "rule": "always pool == old(pool) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 65,
+    "rule": "always holder == old(holder) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 69,
+    "rule": "always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "redeem",
+    "line": 70,
+    "rule": "always claimed_a <= 4294967295 && claimed_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 255,
+    "rule": "ensure position.claimed_a == old(position.claimed_a) + pend",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 256,
+    "rule": "ensure pool.fee_vault_a == old(pool.fee_vault_a) - pend",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 257,
+    "rule": "ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 258,
+    "rule": "ensure pool.fee_growth_a == old(pool.fee_growth_a)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 64,
+    "rule": "always pool == old(pool) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 65,
+    "rule": "always holder == old(holder) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 69,
+    "rule": "always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_a",
+    "line": 70,
+    "rule": "always claimed_a <= 4294967295 && claimed_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 274,
+    "rule": "ensure position.claimed_b == old(position.claimed_b) + pend",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 275,
+    "rule": "ensure pool.fee_vault_b == old(pool.fee_vault_b) - pend",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 276,
+    "rule": "ensure position.fee_debt_b == muldiv(position.shares, pool.fee_growth_b, 1000000)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 277,
+    "rule": "ensure pool.fee_growth_b == old(pool.fee_growth_b)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 64,
+    "rule": "always pool == old(pool) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 65,
+    "rule": "always holder == old(holder) (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 69,
+    "rule": "always fee_debt_a <= 4294967295 && fee_debt_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "claim_b",
+    "line": 70,
+    "rule": "always claimed_a <= 4294967295 && claimed_b <= 4294967295 (position: Position)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 302,
+    "rule": "ensure pool.reserve_a == old(pool.reserve_a) + net",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 303,
+    "rule": "ensure old(pool.reserve_b) - pool.reserve_b == out",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 304,
+    "rule": "ensure pool.bucket_a == old(pool.bucket_a) + protocol",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 305,
+    "rule": "ensure pool.fee_growth_a == old(pool.fee_growth_a) + step",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 306,
+    "rule": "ensure pool.distributed_a == old(pool.distributed_a) + lp_fee",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 307,
+    "rule": "ensure pool.fee_vault_a == old(pool.fee_vault_a) + lp_fee",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 308,
+    "rule": "ensure pool.lp_supply == old(pool.lp_supply)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_a_to_b",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 333,
+    "rule": "ensure pool.reserve_b == old(pool.reserve_b) + net",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 334,
+    "rule": "ensure old(pool.reserve_a) - pool.reserve_a == out",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 335,
+    "rule": "ensure pool.bucket_b == old(pool.bucket_b) + protocol",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 336,
+    "rule": "ensure pool.fee_growth_b == old(pool.fee_growth_b) + step",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 337,
+    "rule": "ensure pool.distributed_b == old(pool.distributed_b) + lp_fee",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 338,
+    "rule": "ensure pool.fee_vault_b == old(pool.fee_vault_b) + lp_fee",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 339,
+    "rule": "ensure pool.lp_supply == old(pool.lp_supply)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 47,
+    "rule": "always fee_growth_a >= old(fee_growth_a) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 48,
+    "rule": "always fee_growth_b >= old(fee_growth_b) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 49,
+    "rule": "always fee_vault_a <= distributed_a (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 50,
+    "rule": "always fee_vault_b <= distributed_b (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 51,
+    "rule": "always authority == old(authority) (pool: Pool)",
+    "status": "proved"
+   },
+   {
+    "instruction": "swap_b_to_a",
+    "line": 52,
+    "rule": "always fee_bps <= 1000 && protocol_bps <= fee_bps (pool: Pool)",
+    "status": "proved"
+   }
+  ],
+  "schema": "crust/program-proof/v1",
+  "source_sha256": "5f5843981c97a30c1942f60e0da9ae120b57f725974683eda055dd1d38354c4e",
+  "status": "not proved",
+  "toolchain": {
+   "compiler_sha256": "b1eef74c507092b239e5efc691868be360a9d2f5381a7f3ec807530655e41583",
+   "crust": "0.1.0",
+   "z3": "5.5.0"
+  }
+ },
+ "rules_proved": 109,
+ "rules_total": 111,
+ "source": "research/liquidity-pools/fees/broken_redeem_drops_pending.crust",
+ "source_sha256": "5f5843981c97a30c1942f60e0da9ae120b57f725974683eda055dd1d38354c4e",
+ "status": "not proved"
+}

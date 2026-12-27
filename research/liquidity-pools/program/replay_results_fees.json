@@ -1,0 +1,692 @@
+{
+ "cases": [
+  {
+   "id": "single-lp-claim",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "two-lp-pro-rata",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "uneven-split",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "join-after-fees",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "deposit",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "redeem-with-pending",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "redeem",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "last-lp-full-redeem",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "redeem",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "dust-residue",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "all-protocol",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "zero-fee",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "swap-b-direction",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_b_to_a",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_b",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "no-lp-swap",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "claim-before-any-fee",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "redeem-above-shares",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "redeem",
+     "replayed": true
+    }
+   ]
+  },
+  {
+   "id": "growth-cap",
+   "reason": "needs the set_growth fixture hook; the cap itself is a proved rule",
+   "replayed": false,
+   "state_matches_reference": null,
+   "steps": []
+  },
+  {
+   "id": "deposit-settle-order",
+   "replayed": true,
+   "state_matches_reference": true,
+   "steps": [
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "create_pool",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "open_position",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "initial_deposit",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "deposit",
+     "replayed": true
+    },
+    {
+     "accepted": false,
+     "expected_accepted": false,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "swap_a_to_b",
+     "replayed": true
+    },
+    {
+     "accepted": true,
+     "expected_accepted": true,
+     "match": true,
+     "op": "claim_a",
+     "replayed": true
+    }
+   ]
+  }
+ ],
+ "elf_bytes": 15728,
+ "elf_sha256": "65bd46e0d66890832a987f1e9b462419935c54c6dcd73d6ee24b1471f091721d",
+ "program": "fictional_lp_pool_fees",
+ "program_id": "9H8TtQWK4J4JtJpUS66mWfirTzpUEcbZNPsMkmRtYRTk",
+ "schema": "crust/lp-fees-replay/v1",
+ "summary": {
+  "cases": 15,
+  "cases_not_replayed": [
+   "growth-cap"
+  ],
+  "cases_replayed": 14,
+  "mismatches": [],
+  "state_mismatches": 0,
+  "steps_not_replayed": 0,
+  "steps_replayed": 81
+ }
+}

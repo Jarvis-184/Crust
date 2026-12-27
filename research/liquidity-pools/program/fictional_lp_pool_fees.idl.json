@@ -1,0 +1,764 @@
+{
+  "address": "",
+  "metadata": {
+    "name": "fictional_lp_pool_fees",
+    "version": "0.1.0",
+    "spec": "0.1.0"
+  },
+  "instructions": [
+    {
+      "name": "create_pool",
+      "discriminator": [
+        233,
+        146,
+        209,
+        142,
+        207,
+        104,
+        64,
+        188
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "fee_bps",
+          "type": "u64"
+        },
+        {
+          "name": "protocol_bps",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "open_position",
+      "discriminator": [
+        135,
+        128,
+        47,
+        77,
+        15,
+        152,
+        240,
+        49
+      ],
+      "accounts": [
+        {
+          "name": "position",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool"
+        },
+        {
+          "name": "holder",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initial_deposit",
+      "discriminator": [
+        59,
+        27,
+        6,
+        60,
+        144,
+        122,
+        49,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "holder",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_a",
+          "type": "u64"
+        },
+        {
+          "name": "amount_b",
+          "type": "u64"
+        },
+        {
+          "name": "claimed_shares",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "deposit",
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "holder",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_a",
+          "type": "u64"
+        },
+        {
+          "name": "max_b",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "redeem",
+      "discriminator": [
+        184,
+        12,
+        86,
+        149,
+        70,
+        196,
+        97,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "holder",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_a",
+      "discriminator": [
+        161,
+        169,
+        182,
+        105,
+        63,
+        187,
+        190,
+        46
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "holder",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_b",
+      "discriminator": [
+        213,
+        21,
+        159,
+        131,
+        21,
+        57,
+        2,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "holder",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "swap_a_to_b",
+      "discriminator": [
+        57,
+        5,
+        83,
+        157,
+        173,
+        236,
+        126,
+        96
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "swap_b_to_a",
+      "discriminator": [
+        171,
+        201,
+        74,
+        104,
+        102,
+        128,
+        36,
+        162
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    },
+    {
+      "name": "Position",
+      "discriminator": [
+        170,
+        188,
+        143,
+        228,
+        122,
+        64,
+        247,
+        208
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "reserve_a",
+            "type": "u64"
+          },
+          {
+            "name": "reserve_b",
+            "type": "u64"
+          },
+          {
+            "name": "lp_supply",
+            "type": "u64"
+          },
+          {
+            "name": "bucket_a",
+            "type": "u64"
+          },
+          {
+            "name": "bucket_b",
+            "type": "u64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u64"
+          },
+          {
+            "name": "protocol_bps",
+            "type": "u64"
+          },
+          {
+            "name": "fee_growth_a",
+            "type": "u64"
+          },
+          {
+            "name": "fee_growth_b",
+            "type": "u64"
+          },
+          {
+            "name": "fee_vault_a",
+            "type": "u64"
+          },
+          {
+            "name": "fee_vault_b",
+            "type": "u64"
+          },
+          {
+            "name": "distributed_a",
+            "type": "u64"
+          },
+          {
+            "name": "distributed_b",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Position",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "holder",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "fee_debt_a",
+            "type": "u64"
+          },
+          {
+            "name": "fee_debt_b",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_a",
+            "type": "u64"
+          },
+          {
+            "name": "claimed_b",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Require6000",
+      "msg": "required: fee_bps <= 1000"
+    },
+    {
+      "code": 6001,
+      "name": "Require6001",
+      "msg": "required: protocol_bps <= fee_bps"
+    },
+    {
+      "code": 6002,
+      "name": "Require6002",
+      "msg": "required: position.pool == pool.address && position.holder == holder"
+    },
+    {
+      "code": 6003,
+      "name": "Require6003",
+      "msg": "required: pool.lp_supply == 0 && pool.reserve_a == 0 && pool.reserve_b == 0"
+    },
+    {
+      "code": 6004,
+      "name": "Require6004",
+      "msg": "required: amount_a > 0 && amount_b > 0"
+    },
+    {
+      "code": 6005,
+      "name": "Require6005",
+      "msg": "required: amount_a <= 4294967295 && amount_b <= 4294967295"
+    },
+    {
+      "code": 6006,
+      "name": "Require6006",
+      "msg": "required: claimed_shares > 0 && claimed_shares <= 4294967295"
+    },
+    {
+      "code": 6007,
+      "name": "Require6007",
+      "msg": "required: position.shares == 0"
+    },
+    {
+      "code": 6008,
+      "name": "Require6008",
+      "msg": "required: position.fee_debt_a == 0 && position.fee_debt_b == 0"
+    },
+    {
+      "code": 6009,
+      "name": "Require6009",
+      "msg": "required: claimed_shares * claimed_shares <= amount_a * amount_b"
+    },
+    {
+      "code": 6010,
+      "name": "Require6010",
+      "msg": "required: (claimed_shares + 1) * (claimed_shares + 1) > amount_a * amount_b"
+    },
+    {
+      "code": 6011,
+      "name": "Require6011",
+      "msg": "required: position.pool == pool.address && position.holder == holder"
+    },
+    {
+      "code": 6012,
+      "name": "Require6012",
+      "msg": "required: pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0"
+    },
+    {
+      "code": 6013,
+      "name": "Require6013",
+      "msg": "required: amount_a > 0 && amount_a <= 4294967295 && max_b <= 4294967295"
+    },
+    {
+      "code": 6014,
+      "name": "Require6014",
+      "msg": "required: ent_a >= position.fee_debt_a && ent_b >= position.fee_debt_b"
+    },
+    {
+      "code": 6015,
+      "name": "Require6015",
+      "msg": "required: ent_a <= 4294967295 && ent_b <= 4294967295"
+    },
+    {
+      "code": 6016,
+      "name": "Require6016",
+      "msg": "required: pend_a <= pool.fee_vault_a && pend_b <= pool.fee_vault_b"
+    },
+    {
+      "code": 6017,
+      "name": "Require6017",
+      "msg": "required: position.claimed_a + pend_a <= 4294967295"
+    },
+    {
+      "code": 6018,
+      "name": "Require6018",
+      "msg": "required: position.claimed_b + pend_b <= 4294967295"
+    },
+    {
+      "code": 6019,
+      "name": "Require6019",
+      "msg": "required: matched_b <= 4294967295"
+    },
+    {
+      "code": 6020,
+      "name": "Require6020",
+      "msg": "required: pool.reserve_a + amount_a <= 4294967295"
+    },
+    {
+      "code": 6021,
+      "name": "Require6021",
+      "msg": "required: pool.reserve_b + matched_b <= 4294967295"
+    },
+    {
+      "code": 6022,
+      "name": "Require6022",
+      "msg": "required: pool.lp_supply + minted <= 4294967295"
+    },
+    {
+      "code": 6023,
+      "name": "Require6023",
+      "msg": "required: minted > 0"
+    },
+    {
+      "code": 6024,
+      "name": "Require6024",
+      "msg": "required: matched_b <= max_b"
+    },
+    {
+      "code": 6025,
+      "name": "Require6025",
+      "msg": "required: position.shares <= pool.lp_supply"
+    },
+    {
+      "code": 6026,
+      "name": "Require6026",
+      "msg": "required: position.shares + minted <= 4294967295"
+    },
+    {
+      "code": 6027,
+      "name": "Require6027",
+      "msg": "required: muldiv(position.shares, pool.fee_growth_a, 1000000) <= 4294967295"
+    },
+    {
+      "code": 6028,
+      "name": "Require6028",
+      "msg": "required: muldiv(position.shares, pool.fee_growth_b, 1000000) <= 4294967295"
+    },
+    {
+      "code": 6029,
+      "name": "Require6029",
+      "msg": "required: position.pool == pool.address && position.holder == holder"
+    },
+    {
+      "code": 6030,
+      "name": "Require6030",
+      "msg": "required: pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0"
+    },
+    {
+      "code": 6031,
+      "name": "Require6031",
+      "msg": "required: shares > 0 && shares <= 4294967295"
+    },
+    {
+      "code": 6032,
+      "name": "Require6032",
+      "msg": "required: shares <= position.shares"
+    },
+    {
+      "code": 6033,
+      "name": "Require6033",
+      "msg": "required: ent_a >= position.fee_debt_a && ent_b >= position.fee_debt_b"
+    },
+    {
+      "code": 6034,
+      "name": "Require6034",
+      "msg": "required: ent_a <= 4294967295 && ent_b <= 4294967295"
+    },
+    {
+      "code": 6035,
+      "name": "Require6035",
+      "msg": "required: pend_a <= pool.fee_vault_a && pend_b <= pool.fee_vault_b"
+    },
+    {
+      "code": 6036,
+      "name": "Require6036",
+      "msg": "required: position.claimed_a + pend_a <= 4294967295"
+    },
+    {
+      "code": 6037,
+      "name": "Require6037",
+      "msg": "required: position.claimed_b + pend_b <= 4294967295"
+    },
+    {
+      "code": 6038,
+      "name": "Require6038",
+      "msg": "required: out_a > 0 || out_b > 0"
+    },
+    {
+      "code": 6039,
+      "name": "Require6039",
+      "msg": "required: position.pool == pool.address && position.holder == holder"
+    },
+    {
+      "code": 6040,
+      "name": "Require6040",
+      "msg": "required: ent >= position.fee_debt_a"
+    },
+    {
+      "code": 6041,
+      "name": "Require6041",
+      "msg": "required: ent <= 4294967295"
+    },
+    {
+      "code": 6042,
+      "name": "Require6042",
+      "msg": "required: pend > 0"
+    },
+    {
+      "code": 6043,
+      "name": "Require6043",
+      "msg": "required: pend <= pool.fee_vault_a"
+    },
+    {
+      "code": 6044,
+      "name": "Require6044",
+      "msg": "required: position.claimed_a + pend <= 4294967295"
+    },
+    {
+      "code": 6045,
+      "name": "Require6045",
+      "msg": "required: position.pool == pool.address && position.holder == holder"
+    },
+    {
+      "code": 6046,
+      "name": "Require6046",
+      "msg": "required: ent >= position.fee_debt_b"
+    },
+    {
+      "code": 6047,
+      "name": "Require6047",
+      "msg": "required: ent <= 4294967295"
+    },
+    {
+      "code": 6048,
+      "name": "Require6048",
+      "msg": "required: pend > 0"
+    },
+    {
+      "code": 6049,
+      "name": "Require6049",
+      "msg": "required: pend <= pool.fee_vault_b"
+    },
+    {
+      "code": 6050,
+      "name": "Require6050",
+      "msg": "required: position.claimed_b + pend <= 4294967295"
+    },
+    {
+      "code": 6051,
+      "name": "Require6051",
+      "msg": "required: pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0"
+    },
+    {
+      "code": 6052,
+      "name": "Require6052",
+      "msg": "required: pool.fee_bps <= 1000 && pool.protocol_bps <= pool.fee_bps"
+    },
+    {
+      "code": 6053,
+      "name": "Require6053",
+      "msg": "required: amount_in > 0 && amount_in <= 4294967295 && min_out <= 4294967295"
+    },
+    {
+      "code": 6054,
+      "name": "Require6054",
+      "msg": "required: pool.reserve_a + net <= 4294967295"
+    },
+    {
+      "code": 6055,
+      "name": "Require6055",
+      "msg": "required: pool.bucket_a + protocol <= 4294967295"
+    },
+    {
+      "code": 6056,
+      "name": "Require6056",
+      "msg": "required: pool.distributed_a + lp_fee <= 4294967295"
+    },
+    {
+      "code": 6057,
+      "name": "Require6057",
+      "msg": "required: pool.fee_growth_a + step <= 4294967295"
+    },
+    {
+      "code": 6058,
+      "name": "Require6058",
+      "msg": "required: out > 0 && out >= min_out"
+    },
+    {
+      "code": 6059,
+      "name": "Require6059",
+      "msg": "required: pool.lp_supply > 0 && pool.reserve_a > 0 && pool.reserve_b > 0"
+    },
+    {
+      "code": 6060,
+      "name": "Require6060",
+      "msg": "required: pool.fee_bps <= 1000 && pool.protocol_bps <= pool.fee_bps"
+    },
+    {
+      "code": 6061,
+      "name": "Require6061",
+      "msg": "required: amount_in > 0 && amount_in <= 4294967295 && min_out <= 4294967295"
+    },
+    {
+      "code": 6062,
+      "name": "Require6062",
+      "msg": "required: pool.reserve_b + net <= 4294967295"
+    },
+    {
+      "code": 6063,
+      "name": "Require6063",
+      "msg": "required: pool.bucket_b + protocol <= 4294967295"
+    },
+    {
+      "code": 6064,
+      "name": "Require6064",
+      "msg": "required: pool.distributed_b + lp_fee <= 4294967295"
+    },
+    {
+      "code": 6065,
+      "name": "Require6065",
+      "msg": "required: pool.fee_growth_b + step <= 4294967295"
+    },
+    {
+      "code": 6066,
+      "name": "Require6066",
+      "msg": "required: out > 0 && out >= min_out"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "measured_on": "2026-12-28, one core",
+ "six_pool_always_rules": {
+  "rules_total": 109,
+  "proved": 109,
+  "seconds": 99.5
+ },
+ "nine_pool_always_rules": {
+  "rules_total": 130,
+  "proved": 130,
+  "seconds": 112.8
+ },
+ "thirteen_pool_always_rules": {
+  "rules_total": 115,
+  "proved": 107,
+  "seconds": 98.5,
+  "note": "measured before the entitlement bound was added to the instructions; eight rules undecided or broken"
+ },
+ "command_limit_seconds": 120,
+ "chosen": "six pool always rules",
+ "why": "A 130-rule proof finished at 112.8 s with about two seconds of margin under the 120 s per-command limit, which is not repeatable enough for a check that runs every part twice. The DEFAI-04 acceptance criteria do not name any invariant that must be an always rule, so the four MAX bounds and the distribution monotonicity stay as per-instruction requires and are reported as such."
+}

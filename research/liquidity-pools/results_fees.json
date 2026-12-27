@@ -1,0 +1,1102 @@
+{
+  "cases": [
+    {
+      "about": "one position accrues a fee, claims it once, then has nothing left to claim",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 10,
+            "bucket_b": 0,
+            "distributed_a": 20,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 20,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 10,
+            "reserve_a": 1009970,
+            "reserve_b": 990129
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 20,
+            "claimed_b": 0,
+            "fee_debt_a": 20,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "single-lp-claim",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "two positions of equal size split one distribution exactly, then both claim",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 10,
+            "bucket_b": 0,
+            "distributed_a": 20,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 10,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 2000000,
+            "protocol_bps": 10,
+            "reserve_a": 2009970,
+            "reserve_b": 1990080
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 10,
+            "claimed_b": 0,
+            "fee_debt_a": 10,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          },
+          "fict-bob": {
+            "claimed_a": 10,
+            "claimed_b": 0,
+            "fee_debt_a": 10,
+            "fee_debt_b": 0,
+            "holder": "fict-bob",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "two-lp-pro-rata",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        }
+      ]
+    },
+    {
+      "about": "a 3:1 share split where the distribution does not divide evenly",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 10,
+            "distributed_b": 0,
+            "fee_bps": 100,
+            "fee_growth_a": 2,
+            "fee_growth_b": 0,
+            "fee_vault_a": 2,
+            "fee_vault_b": 0,
+            "lp_supply": 4000000,
+            "protocol_bps": 0,
+            "reserve_a": 4000990,
+            "reserve_b": 3999011
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 6,
+            "claimed_b": 0,
+            "fee_debt_a": 6,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 3000000
+          },
+          "fict-bob": {
+            "claimed_a": 2,
+            "claimed_b": 0,
+            "fee_debt_a": 2,
+            "fee_debt_b": 0,
+            "holder": "fict-bob",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "uneven-split",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 2,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        }
+      ]
+    },
+    {
+      "about": "a position opened after a distribution earns none of it",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 10,
+            "bucket_b": 0,
+            "distributed_a": 20,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 20,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1990128,
+            "protocol_bps": 10,
+            "reserve_a": 2009970,
+            "reserve_b": 1970484
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 20,
+            "claimed_b": 0,
+            "fee_debt_a": 20,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          },
+          "fict-carol": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 19,
+            "fee_debt_b": 0,
+            "holder": "fict-carol",
+            "pool": "p",
+            "shares": 990128
+          }
+        }
+      },
+      "id": "join-after-fees",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        }
+      ]
+    },
+    {
+      "about": "a redemption settles the pending entitlement first, then pays the pro-rata reserves",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 10,
+            "bucket_b": 0,
+            "distributed_a": 20,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 20,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 600000,
+            "protocol_bps": 10,
+            "reserve_a": 605982,
+            "reserve_b": 594078
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 20,
+            "claimed_b": 0,
+            "fee_debt_a": 12,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 600000
+          }
+        }
+      },
+      "id": "redeem-with-pending",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "redeem",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "the last position settles, redeems everything and ends with zero shares and zero debt",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 10,
+            "bucket_b": 0,
+            "distributed_a": 20,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 20,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 0,
+            "protocol_bps": 10,
+            "reserve_a": 0,
+            "reserve_b": 0
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 20,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 0
+          }
+        }
+      },
+      "id": "last-lp-full-redeem",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "redeem",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "a fee so small it floors to a zero growth step leaves a reported residue in the vault",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 1,
+            "distributed_b": 0,
+            "fee_bps": 1000,
+            "fee_growth_a": 0,
+            "fee_growth_b": 0,
+            "fee_vault_a": 1,
+            "fee_vault_b": 0,
+            "lp_supply": 3000000,
+            "protocol_bps": 0,
+            "reserve_a": 3000002,
+            "reserve_b": 2999999
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 3000000
+          }
+        }
+      },
+      "id": "dust-residue",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 1,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "protocol_bps equals fee_bps, so nothing accrues to positions",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 30,
+            "bucket_b": 0,
+            "distributed_a": 0,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 0,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 30,
+            "reserve_a": 1009970,
+            "reserve_b": 990129
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "all-protocol",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "fee_bps is zero, so there is no accrual at all",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 0,
+            "distributed_b": 0,
+            "fee_bps": 0,
+            "fee_growth_a": 0,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 0,
+            "reserve_a": 1010000,
+            "reserve_b": 990100
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "zero-fee",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "the accrual works on the B side too",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 10,
+            "distributed_a": 0,
+            "distributed_b": 20,
+            "fee_bps": 30,
+            "fee_growth_a": 0,
+            "fee_growth_b": 20,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 10,
+            "reserve_a": 990129,
+            "reserve_b": 1009970
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 20,
+            "fee_debt_a": 0,
+            "fee_debt_b": 20,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "swap-b-direction",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_b_to_a",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "a swap with no LP supply is refused, so there is no division by zero",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 0,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 0,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 0,
+            "protocol_bps": 10,
+            "reserve_a": 0,
+            "reserve_b": 0
+          }
+        },
+        "positions": {}
+      },
+      "id": "no-lp-swap",
+      "kind": "reject",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 4,
+          "status_name": "pool_empty"
+        }
+      ]
+    },
+    {
+      "about": "claiming before any fee accrued is refused with nothing_to_claim",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 0,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 0,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 10,
+            "reserve_a": 1000000,
+            "reserve_b": 1000000
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "claim-before-any-fee",
+      "kind": "reject",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        }
+      ]
+    },
+    {
+      "about": "redeeming more shares than the position holds is still refused",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 0,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 0,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 10,
+            "reserve_a": 1000000,
+            "reserve_b": 1000000
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "redeem-above-shares",
+      "kind": "reject",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "redeem",
+          "status": 9,
+          "status_name": "shares_above_position"
+        }
+      ]
+    },
+    {
+      "about": "an accrual that would pass MAX_GROWTH is refused with growth_above_max and no state change",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 0,
+            "bucket_b": 0,
+            "distributed_a": 0,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 4294967290,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1000000,
+            "protocol_bps": 10,
+            "reserve_a": 1000000,
+            "reserve_b": 1000000
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 0,
+            "claimed_b": 0,
+            "fee_debt_a": 0,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1000000
+          }
+        }
+      },
+      "id": "growth-cap",
+      "kind": "reject",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "set_growth",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 14,
+          "status_name": "growth_above_max"
+        }
+      ]
+    },
+    {
+      "about": "a deposit with a pending entitlement settles it before the new shares exist",
+      "final": {
+        "pools": {
+          "p": {
+            "authority": "fict-auth",
+            "bucket_a": 20,
+            "bucket_b": 0,
+            "distributed_a": 40,
+            "distributed_b": 0,
+            "fee_bps": 30,
+            "fee_growth_a": 30,
+            "fee_growth_b": 0,
+            "fee_vault_a": 0,
+            "fee_vault_b": 0,
+            "lp_supply": 1990128,
+            "protocol_bps": 10,
+            "reserve_a": 2019940,
+            "reserve_b": 1960759
+          }
+        },
+        "positions": {
+          "fict-alice": {
+            "claimed_a": 40,
+            "claimed_b": 0,
+            "fee_debt_a": 59,
+            "fee_debt_b": 0,
+            "holder": "fict-alice",
+            "pool": "p",
+            "shares": 1990128
+          }
+        }
+      },
+      "id": "deposit-settle-order",
+      "kind": "normal",
+      "residue": {
+        "fee_vault_a": 0,
+        "fee_vault_b": 0
+      },
+      "steps": [
+        {
+          "op": "create_pool",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "open_position",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "initial_deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "deposit",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 12,
+          "status_name": "nothing_to_claim"
+        },
+        {
+          "op": "swap_a_to_b",
+          "status": 0,
+          "status_name": "accepted"
+        },
+        {
+          "op": "claim_a",
+          "status": 0,
+          "status_name": "accepted"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "fixtures_sha256": "19af01edfc589980baba61c2501886a5187a9639acbbea34cfee88bac806e121",
+    "model_sha256": "13f1141e26723a08c2abec5525020cf559fc1ae43aec48ff3c7de5a9a1586682",
+    "python": "3.10.12",
+    "reference_sha256": "4447620bc1cc62a3b92251774da5a5b45f73f1d2c86b65d57794d517aeafb855",
+    "spec_sha256": "594dd709a0c419b2003d5422a88a857f429dbdb38e1dc6b7de4d3878f1d1bc74"
+  },
+  "schema": "crust/lp-fees-results/v1",
+  "summary": {
+    "accepted": 73,
+    "cases": 15,
+    "refused": 13,
+    "statuses_seen": [
+      0,
+      4,
+      9,
+      12,
+      14
+    ],
+    "steps": 86
+  }
+}

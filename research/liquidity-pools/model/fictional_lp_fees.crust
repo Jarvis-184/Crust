@@ -1,0 +1,99 @@
+// Crust LP fees: fictional per-position fee accounting, host-Crust model.
+//
+// Companion to fictional_lp.crust and to ../FEES.md. Offline teaching model over
+// made-up numbers. It holds no assets and has no program IDs, accounts, wallets,
+// transactions, RPC or funds. It is not a DEX, not a deployed protocol, and makes
+// no compatibility claim about any live protocol.
+//
+// Domain: every reserve, amount, share count, counter and accumulator is at most
+// MAX = 2^32 - 1, and SHARE_SCALE = 1000000. A product of two domain values is at
+// most (2^32-1)^2, which fits in u64, and lp_fee * SHARE_SCALE is at most about
+// 4.3e15, which also fits.
+//
+// Status codes used here:
+//   0 accepted
+//   4 pool is empty (no LP supply, so no share to distribute to)
+//  12 nothing to claim (pending is zero)
+//  13 claim above the fee vault (the accounting invariant is broken)
+//  14 growth above the cap (the accrual would pass MAX_GROWTH)
+//
+// Value functions return 0 when the operation is rejected. Callers must read the
+// status first. There are no tuples in host Crust, so each output has its own function.
+
+fn above_max(x: u64) -> bool {
+    x > 4294967295
+}
+
+fn ceil_div(x: u64, d: u64) -> u64 {
+    (x + d - 1) / d
+}
+
+// The swap fee, rounded up, exactly as in fictional_lp.crust.
+fn fee_for(amount_in: u64, fee_bps: u64) -> u64 {
+    if fee_bps == 0 { 0 } else { ceil_div(amount_in * fee_bps, 10000) }
+}
+
+// The protocol part of the fee, rounded down, exactly as in fictional_lp.crust.
+fn protocol_for(fee: u64, protocol_bps: u64, fee_bps: u64) -> u64 {
+    if fee_bps == 0 { 0 } else { (fee * protocol_bps) / fee_bps }
+}
+
+// The LP part of the fee. This is what this layer distributes.
+fn lp_fee_for(fee: u64, protocol: u64) -> u64 {
+    fee - protocol
+}
+
+// One accrual step: the fee per share in scaled units, rounded down.
+fn growth_step(lp_fee: u64, lp_supply: u64) -> u64 {
+    if lp_supply == 0 { 0 } else { (lp_fee * 1000000) / lp_supply }
+}
+
+// The accumulator after one accrual.
+fn growth_after(growth: u64, step: u64) -> u64 {
+    growth + step
+}
+
+// 0 when the accrual may proceed, otherwise the rejection code.
+fn accrual_status(growth: u64, step: u64, lp_supply: u64) -> u64 {
+    if lp_supply == 0 {
+        4
+    } else {
+        if growth + step > 4294967295 { 14 } else { 0 }
+    }
+}
+
+// What a position is entitled to at the current accumulator value, rounded down.
+fn entitlement(shares: u64, growth: u64) -> u64 {
+    (shares * growth) / 1000000
+}
+
+// What a position may claim now. Never negative: debt is capped at the entitlement.
+fn pending_of(shares: u64, growth: u64, fee_debt: u64) -> u64 {
+    let ent = entitlement(shares, growth);
+    if ent <= fee_debt { 0 } else { ent - fee_debt }
+}
+
+// 0 when the claim may proceed, otherwise the rejection code.
+fn claim_status(fee_vault: u64, pending: u64) -> u64 {
+    if pending > fee_vault { 13 } else { if pending == 0 { 12 } else { 0 } }
+}
+
+// The reserve after a swap in, with the whole fee taken out of the reserve.
+fn reserve_in_after(reserve_in: u64, amount_in: u64, fee: u64) -> u64 {
+    reserve_in + amount_in - fee
+}
+
+// The swap output on the net amount.
+fn swap_out(reserve_out: u64, reserve_in: u64, net: u64) -> u64 {
+    (reserve_out * net) / (reserve_in + net)
+}
+
+// The fee vault after a claim.
+fn vault_after(fee_vault: u64, pending: u64) -> u64 {
+    fee_vault - pending
+}
+
+// The position's debt after a claim or a settle: always the current entitlement.
+fn debt_after(shares: u64, growth: u64) -> u64 {
+    entitlement(shares, growth)
+}

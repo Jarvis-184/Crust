@@ -1,0 +1,35 @@
+{
+ "broken": {
+  "broken_claim_rounds_up": {
+   "first_refused_rule": "ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000)",
+   "status": "not proved"
+  },
+  "broken_claim_twice": {
+   "first_refused_rule": "ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000)",
+   "status": "not proved"
+  },
+  "broken_deposit_retroactive": {
+   "first_refused_rule": "ensure position.fee_debt_a == muldiv(position.shares, pool.fee_growth_a, 1000000)",
+   "status": "not proved"
+  },
+  "broken_redeem_drops_pending": {
+   "first_refused_rule": "ensure position.claimed_a == old(position.claimed_a) + pend_a",
+   "status": "not proved"
+  }
+ },
+ "determinism": {
+  "identical_elf": true,
+  "identical_receipt": true
+ },
+ "good": {
+  "elf_bytes": 15728,
+  "elf_sha256": "65bd46e0d66890832a987f1e9b462419935c54c6dcd73d6ee24b1471f091721d",
+  "rules_proved": 111,
+  "rules_total": 111,
+  "source_sha256": "3f9be3755288e6072e5ac4931134da2200aea362ca60c09996cf2ef11a5f5c49",
+  "status": "proved"
+ },
+ "ok": true,
+ "problems": [],
+ "schema": "crust/lp-fees-program-check/v1"
+}

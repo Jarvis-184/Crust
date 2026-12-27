@@ -1,0 +1,714 @@
+{
+  "about": "Fixture cases for the fictional LP fee layer in FEES.md. Each case is a pool, some positions and a list of steps. 'expect_status' is pinned by run_fees.py --pin from reference_fees.py; run_fees.py --check then requires both the host-Crust model and the reference to reproduce every pinned value and the same resulting state.",
+  "cases": [
+    {
+      "about": "one position accrues a fee, claims it once, then has nothing left to claim",
+      "id": "single-lp-claim",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "two positions of equal size split one distribution exactly, then both claim",
+      "id": "two-lp-pro-rata",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-bob"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "about": "a 3:1 share split where the distribution does not divide evenly",
+      "id": "uneven-split",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 100,
+        "protocol_bps": 0
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-bob"
+        },
+        {
+          "amount_a": 3000000,
+          "amount_b": 3000000,
+          "claimed_shares": 3000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-bob"
+        },
+        {
+          "amount_in": 1000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-bob"
+        }
+      ]
+    },
+    {
+      "about": "a position opened after a distribution earns none of it",
+      "id": "join-after-fees",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-carol"
+        },
+        {
+          "amount_a": 1000000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-carol"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-carol"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "a redemption settles the pending entitlement first, then pays the pro-rata reserves",
+      "id": "redeem-with-pending",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 400000,
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "the last position settles, redeems everything and ends with zero shares and zero debt",
+      "id": "last-lp-full-redeem",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "redeem",
+          "shares": 1000000,
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "a fee so small it floors to a zero growth step leaves a reported residue in the vault",
+      "id": "dust-residue",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 1000,
+        "protocol_bps": 0
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 3000000,
+          "amount_b": 3000000,
+          "claimed_shares": 3000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 3,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "protocol_bps equals fee_bps, so nothing accrues to positions",
+      "id": "all-protocol",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 30
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "fee_bps is zero, so there is no accrual at all",
+      "id": "zero-fee",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 0,
+        "protocol_bps": 0
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "the accrual works on the B side too",
+      "id": "swap-b-direction",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_b_to_a",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_b",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "a swap with no LP supply is refused, so there is no division by zero",
+      "id": "no-lp-swap",
+      "kind": "reject",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 4,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        }
+      ]
+    },
+    {
+      "about": "claiming before any fee accrued is refused with nothing_to_claim",
+      "id": "claim-before-any-fee",
+      "kind": "reject",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "redeeming more shares than the position holds is still refused",
+      "id": "redeem-above-shares",
+      "kind": "reject",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 9,
+          "op": "redeem",
+          "shares": 2000000,
+          "who": "fict-alice"
+        }
+      ]
+    },
+    {
+      "about": "an accrual that would pass MAX_GROWTH is refused with growth_above_max and no state change",
+      "id": "growth-cap",
+      "kind": "reject",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 0,
+          "fee_growth_a": 4294967290,
+          "op": "set_growth",
+          "pool": "p"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 14,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        }
+      ]
+    },
+    {
+      "about": "a deposit with a pending entitlement settles it before the new shares exist",
+      "id": "deposit-settle-order",
+      "kind": "normal",
+      "state": {
+        "fee_bps": 30,
+        "protocol_bps": 10
+      },
+      "steps": [
+        {
+          "authority": "fict-auth",
+          "expect_status": 0,
+          "op": "create_pool",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "open_position",
+          "pool": "p",
+          "who": "fict-alice"
+        },
+        {
+          "amount_a": 1000000,
+          "amount_b": 1000000,
+          "claimed_shares": 1000000,
+          "expect_status": 0,
+          "op": "initial_deposit",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "amount_a": 1000000,
+          "expect_status": 0,
+          "max_b": 4294967295,
+          "op": "deposit",
+          "who": "fict-alice"
+        },
+        {
+          "expect_status": 12,
+          "op": "claim_a",
+          "who": "fict-alice"
+        },
+        {
+          "amount_in": 10000,
+          "expect_status": 0,
+          "min_out": 0,
+          "op": "swap_a_to_b",
+          "pool": "p"
+        },
+        {
+          "expect_status": 0,
+          "op": "claim_a",
+          "who": "fict-alice"
+        }
+      ]
+    }
+  ]
+}
