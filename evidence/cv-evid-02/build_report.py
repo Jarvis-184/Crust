@@ -53,7 +53,8 @@ def file_table():
     return "\n".join(rows)
 
 
-print(f"""# CV-EVID-02: checkpoint and recovery receipt review (CV-15)
+import sys as _sys
+_sys.stdout.write((f"""# CV-EVID-02: checkpoint and recovery receipt review (CV-15)
 
 Slot CV-EVID-02 of the Crust bounty program ([#1113](https://github.com/Solizardking/Crust/issues/1113)),
 0.25 SOL equivalent, deadline 6 January 2027. Review by `Jarvis-184`, 29 December 2026.
@@ -227,4 +228,4 @@ This review was produced with AI assistance (an agent working under the directio
 `Jarvis-184`). All files, pins and numbers in it are computed by the scripts in this directory from
 pinned git objects, and the reviewer checked the reasoning against the code line by line. No runtime,
 network, signing or deployment was performed. Every commit in this PR carries a DCO `Signed-off-by`.
-""")
+""").rstrip() + "\n")
